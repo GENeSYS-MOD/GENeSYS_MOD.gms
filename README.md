@@ -95,8 +95,8 @@ gams.exe genesysmod.gms --switch_ccs=1 --switch_ramping --timeseries=elmod --nth
 #### 1. Set up data files
 Set up and provide data files for general (data\_file) and hourly (hourly\_data\_file) data. Use existing files as template. Suggestion: copy and rename the existing files and try to run them as your new region.
 
-#### 2. Add region-specific bounds file
-Add new file **genesysmod\_scenariodata\_\[YOUR REGION\].gms**. This file is used to add scenarios for your case-study. Also, because this file is loaded after setting general bounds and limitiations, you can use is to overwrite predefinied bounds. Restrain from changing the general bounds as much as possible.
+#### 2. Put scenario assumptions in the data
+Scenario assumptions (production limits, capacity plans, storage durations, ...) belong in the data files, as scenario folders of GENeSYS\_MOD.data, not in model code. If a case study still needs model code, an optional file **genesysmod\_scenariodata\_\[YOUR REGION\].gms** is loaded after the general bounds, so it can overwrite predefined bounds. Restrain from changing the general bounds as much as possible.
 
 #### 3. Test your region and input files
 Provide the new data-files via command-line parameter or change the default values in the **genesysmod.gms** file.

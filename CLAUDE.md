@@ -22,8 +22,11 @@ version is the source of truth** — align the Julia port to it, not the reverse
   - `model_region` (`europe` / `middleearth`) — selects `data_file` and the
     scenario-data include.
   - `emissionPathway` (`NECPEssentials` / `REPowerEU` / `Green` / `Trinity`) —
-    selects the Europe input Excel and the `$ifthen` branch inside the scenario
-    file.
+    selects the Europe input Excel (`RegularParameters_Europe_EnVis_<pathway>`),
+    which carries the pathway's scenario data.
+  - `historic_capacity_lock_year` (default `0` = off; Europe runs use `2025`) — no
+    new PowerSupply capacity in that year unless the data sets a minimum for it
+    or exempts it (`Par_CapacityLockExemption`).
   - `solver` (`Gurobi` default), `threads`.
   - `elmod_nthhour`, `elmod_starthour` — time-series reduction (every nth hour).
   - `switch_read_data_long` (default `1`) — chooses the data loader.
@@ -38,10 +41,13 @@ version is the source of truth** — align the Julia port to it, not the reverse
 2. `genesysmod_dataload_long.gms` (or `genesysmod_dataload.gms`) — reads input
    data; helpers in `genesysmod_dataload_functions.gms`.
 3. `genesysmod_settings.gms` — run settings (modelled years, regions, ...).
-4. `genesysmod_bounds.gms` — general variable bounds.
-5. `genesysmod_scenariodata_%model_region%.gms` — scenario overrides + extra
-   equations (`genesysmod_scenariodata_europe.gms`,
-   `..._middleearth.gms`). The Europe file branches on `emissionPathway`.
+4. `genesysmod_bounds.gms` — general variable bounds; at the end the production
+   limits from the data (TotalAnnualMax/MinProduction, MaxProductionShareOfDemand)
+   and the historic capacity lock (`historic_capacity_lock_year`, 0 = off).
+5. `genesysmod_scenariodata_%model_region%.gms` and
+   `projects/genesysmod_scenariodata_%project_scenario%.gms` — optional scenario
+   code, included if present. None ship: the Europe and Man0EUvRE scenario data
+   live in GENeSYS_MOD.data (base data and the `Europe_EnVis_*` folders).
 6. `genesysmod_errorcheck.gms` — input sanity checks.
 7. `genesysmod_equ.gms` — the full equation set (objective `cost` + all
    constraints). Largest file; defines the LP.
@@ -73,9 +79,16 @@ module), `genesysmod_interpolation.gms`. `Untitled_*.gms` are scratch.
 - **Index order matters.** A parameter's argument order in GAMS
   (e.g. `ModalSplitByFuelAndModalType(r,f,mt,y)`) must match how the Julia side
   indexes the same container. Mismatched order is a silent data bug.
-- **Scenario logic lives in two switch layers:** `model_region` picks the
-  scenario file; `emissionPathway` picks the `$ifthen` branch inside it. Both
-  must be reproduced when aligning the Julia scenario data.
+- **Scenario data lives in the data, not in scenario files:** the Europe items
+  are in the base data of GENeSYS_MOD.data, the EnVis / Man0EUvRE items in its
+  `Europe_EnVis_*` folders; the model reads them through generic parameters
+  (production limits, storage durations, trade convergence, curtailment cost,
+  peaking margin addition, lock exemptions).
+- **The general bounds overwrite some data:** with `switch_ccs = 1` the CCS rule
+  sets the AvailabilityFactor of every CCS technology (DAC included); a
+  TotalAnnualMaxCapacity of 0 means "no limit" for fossil, CHP, transport and
+  import technologies. To switch such a technology off in the data, use
+  `Par_AnnualMaxNewCapacity` = 0.
 - **`$ifthen` / `$setglobal` / `$include`** are compile-time dollar-control
   directives (resolved before execution), distinct from runtime `$` conditions.
 - `genesysmod.gms` rewrites `data_file` / `hourly_data_file` based on

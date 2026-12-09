@@ -26,6 +26,7 @@ Readin_TradeCapacity(r_full,rr_full,f,y_full)
 Readin_CommissionedTradeCapacity(r_full,rr_full,f,y_full)
 Readin_GrowthRateTradeCapacity(r_full,rr_full,f,y_full)
 Readin_TradeCapacityGrowthCosts(r_full,rr_full,f)
+Readin_TradeCapConvergenceYear(r_full,rr_full,f)
 Readin_ModalSplitByFuelAndModalType(r_full,f,y_full,mt)
 Readin_TotalTechnologyModelPeriodActivityUpperLimit(REGION_FULL,TECHNOLOGY)
 ;
@@ -160,7 +161,19 @@ se=0
         par=DistrictHeatDemand         Rng=Par_DistrictHeatDemand!A2                         rdim=2        cdim=0
         par=DistrictHeatSplit         Rng=Par_DistrictHeatSplit!A2                         rdim=3        cdim=0
 
+        par=TotalAnnualMaxProduction   Rng=Par_TotalAnnualMaxProduction!A2                 rdim=4        cdim=0   SQ=N
+        par=TotalAnnualMinProduction   Rng=Par_TotalAnnualMinProduction!A2                 rdim=4        cdim=0
+        par=MaxProductionShareOfDemand Rng=Par_MaxProductionShareOfDemand!A2               rdim=4        cdim=0
+        par=CurtailmentCostFactor      Rng=Par_CurtailmentCostFactor!A2                    rdim=3        cdim=0
+        par=PeakingSlackAdd            Rng=Par_PeakingMarginAdd!A2                         rdim=1        cdim=0
+        par=StorageMinDuration         Rng=Par_StorageMinDuration!A2                       rdim=2        cdim=0
+        par=StorageMaxDuration         Rng=Par_StorageMaxDuration!A2                       rdim=2        cdim=0
+        par=Readin_TradeCapConvergenceYear Rng=Par_TradeCapConvergenceYear!A2              rdim=3        cdim=0
+        par=CapacityLockExemption      Rng=Par_CapacityLockExemption!A2                    rdim=2        cdim=0
+
 $offecho
+* The last nine sheets hold what genesysmod_scenariodata_europe.gms and the man0euvre overlay used to
+* set. A TotalAnnualMaxProduction of 0 is a limit, not "no value": SQ=N keeps those zeros (as EPS).
 
 $ifthen %switch_unixPath% == 1
 $setglobal run_connect 1
@@ -197,6 +210,8 @@ $loadm TagTechnologyToSector AnnualSectoralEmissionLimit TagCanFuelBeTraded Annu
 $loadm RegionalCCSLimit TagDemandFuelToSector TagElectricTechnology  TagModalTypeToModalGroups
 $loadm TagTechnologyToSubsets TagRegionToSubsets TagFuelToSubsets StorageE2PRatio  ModelPeriodEmissionLimit  RegionalModelPeriodEmissionLimit
 $loadm DistrictHeatDemand DistrictHeatSplit
+$loadm TotalAnnualMaxProduction TotalAnnualMinProduction MaxProductionShareOfDemand CurtailmentCostFactor PeakingSlackAdd
+$loadm StorageMinDuration StorageMaxDuration Readin_TradeCapConvergenceYear CapacityLockExemption
 $offUNDF
 
 
@@ -286,6 +301,7 @@ CommissionedTradeCapacity(r,f,y,rr) = Readin_CommissionedTradeCapacity(r,rr,f,y)
 
 GrowthRateTradeCapacity(r,f,y,rr) = Readin_GrowthRateTradeCapacity(r,rr,f,y);
 TradeCapacityGrowthCosts(r,f,rr) = Readin_TradeCapacityGrowthCosts(r,rr,f);
+TradeCapConvergenceYear(r,f,rr) = Readin_TradeCapConvergenceYear(r,rr,f);
 
 *
 * ####### Assigning TradeRoutes depending on initialized Regions and Year #############

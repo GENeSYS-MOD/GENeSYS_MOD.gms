@@ -71,6 +71,7 @@ $if not set set_peaking_res_cf           $setglobal set_peaking_res_cf 0.5
 $if not set set_peaking_min_thermal      $setglobal set_peaking_min_thermal 0.5
 $if not set set_peaking_startyear        $setglobal set_peaking_startyear 2030
 $if not set set_peaking_minrun_share     $setglobal set_peaking_minrun_share 0.15
+$if not set historic_capacity_lock_year  $setglobal historic_capacity_lock_year 0
 
 $if not set model_region                 $setglobal model_region middleearth
 $if not set eployment_data_file          $setglobal employment_data_file Employment_v01_06_11_2019

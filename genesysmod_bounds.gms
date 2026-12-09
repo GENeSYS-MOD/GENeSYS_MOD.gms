@@ -140,11 +140,12 @@ AvailabilityFactor(REGION,t,y)$(TagTechnologyToSubsets(t,'Solar')) = 1;
 TagDispatchableTechnology('P_Hydro_RoR') = 0;
 
 
-CurtailmentCostFactor = 0.1;
+* curtailment cost from the data (Par_CurtailmentCostFactor), 0.1 where it gives none
+CurtailmentCostFactor(r,f,y)$(not CurtailmentCostFactor(r,f,y)) = 0.1;
 
+* PeakingSlackAdd (the region-specific addition) comes from the data (Par_PeakingMarginAdd)
 $ifthen.bnd_peaking %switch_peaking_capacity% == 1
 PeakingSlack(r,y)  = %set_peaking_slack%;
-PeakingSlackAdd(r) = 0;
 $endif.bnd_peaking
 
 *
@@ -229,3 +230,27 @@ loop(y,
 SpecifiedAnnualDemand(r,f,y)$(not sameas(f,'H2') and not sameas(f,'Heat_District') and YearVal(y)>%year%) =
 SpecifiedAnnualDemand(r,f,y-1)*(1+SpecifiedDemandDevelopment(r,f,y)*YearlyDifferenceMultiplier(y-1))
 );
+
+*
+* ####### Limits on the production of a fuel by a technology (from the data) #############
+* An absolute maximum and minimum, and a maximum share of the region's demand for the fuel (after the
+* demand forecast above). A maximum of 0 arrives as EPS, so the condition holds for it.
+*
+ProductionByTechnologyAnnual.up(y,t,f,r)$TotalAnnualMaxProduction(r,t,f,y) = TotalAnnualMaxProduction(r,t,f,y);
+ProductionByTechnologyAnnual.up(y,t,f,r)$MaxProductionShareOfDemand(r,t,f,y) =
+  min(ProductionByTechnologyAnnual.up(y,t,f,r), SpecifiedAnnualDemand(r,f,y)*MaxProductionShareOfDemand(r,t,f,y));
+ProductionByTechnologyAnnual.lo(y,t,f,r)$TotalAnnualMinProduction(r,t,f,y) = TotalAnnualMinProduction(r,t,f,y);
+
+*
+* ####### Historic capacity lock (switch historic_capacity_lock_year, 0 = off) #############
+* In the lock year no new PowerSupply capacity is built, unless the data sets a minimum for the
+* technology in the region (AnnualMinNewCapacity, TotalAnnualMinCapacity or a group minimum of a
+* subset holding it) or exempts it (CapacityLockExemption).
+*
+$ifthen.lock not %historic_capacity_lock_year% == 0
+NewCapacity.up('%historic_capacity_lock_year%',t,r)$(TagTechnologyToSubsets(t,'PowerSupply')
+    and not AnnualMinNewCapacity(r,t,'%historic_capacity_lock_year%')
+    and not TotalAnnualMinCapacity(r,t,'%historic_capacity_lock_year%')
+    and not sum((tg,rg)$(TagTechnologyToSubsets(t,tg) and TagRegionToSubsets(r,rg)), GroupTotalAnnualMinCapacity(tg,rg,'%historic_capacity_lock_year%'))
+    and not CapacityLockExemption(r,t)) = 0;
+$endif.lock

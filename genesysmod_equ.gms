@@ -297,6 +297,12 @@ $endif
 equation TrC7_TradeCapacityLimitNonPower(YEAR_FULL,FUEL,REGION_FULL,rr_full);
 TrC7_TradeCapacityLimitNonPower(y,f,r,rr)$(TradeCapacityGrowthCosts(r,f,rr) and not sameas(f,'Power')).. sum(l,Import(y,l,f,rr,r)) =l= TotalTradeCapacity(y,f,r,rr);
 
+* from the year the data gives on, the trade capacity r -> rr equals rr -> r (one direction per pair is
+* enough; a pair given both ways with the same year is built once)
+equation TrC8_TradeCapacityConvergence(YEAR_FULL,FUEL,REGION_FULL,rr_full);
+TrC8_TradeCapacityConvergence(y,f,r,rr)$(TradeCapConvergenceYear(r,f,rr) and YearVal(y) >= TradeCapConvergenceYear(r,f,rr)
+    and not (ord(rr) < ord(r) and TradeCapConvergenceYear(rr,f,r) = TradeCapConvergenceYear(r,f,rr))).. TotalTradeCapacity(y,f,r,rr) =e= TotalTradeCapacity(y,f,rr,r);
+
 
 
 
@@ -678,6 +684,13 @@ S7a_Add_E2PRatio_up(s,y,r).. (sum((yy)$(OperationalLifeStorage(s) >= Yearval(y)-
 equation S7b_Add_E2PRatio_low(STORAGE,YEAR_FULL,REGION_FULL);
 S7b_Add_E2PRatio_low(s,y,r).. (sum((yy)$(OperationalLifeStorage(s) >= Yearval(y)-Yearval(yy) and Yearval(y)-Yearval(yy) >= 0), NewStorageCapacity(s,yy,r)) + ResidualStorageCapacity(r,s,y)) =g=  sum((t,m)$(TechnologyToStorage(t,s,m,y)),  TotalCapacityAnnual(y,t,r) * StorageE2PRatio(s) * 0.0036 * (1/%switch_e2pratio_deviationfactor%));
 
+* minimum / maximum storage duration (hours of charging capacity), where the data sets one
+equation S8_StorageMinDuration(STORAGE,YEAR_FULL,REGION_FULL);
+S8_StorageMinDuration(s,y,r)$(StorageMinDuration(r,s)).. (sum((yy)$(OperationalLifeStorage(s) >= Yearval(y)-Yearval(yy) and Yearval(y)-Yearval(yy) >= 0), NewStorageCapacity(s,yy,r)) + ResidualStorageCapacity(r,s,y)) =g= sum((t,m)$(TechnologyToStorage(t,s,m,y)), TotalCapacityAnnual(y,t,r) * StorageMinDuration(r,s) * 0.0036);
+
+equation S9_StorageMaxDuration(STORAGE,YEAR_FULL,REGION_FULL);
+S9_StorageMaxDuration(s,y,r)$(StorageMaxDuration(r,s)).. (sum((yy)$(OperationalLifeStorage(s) >= Yearval(y)-Yearval(yy) and Yearval(y)-Yearval(yy) >= 0), NewStorageCapacity(s,yy,r)) + ResidualStorageCapacity(r,s,y)) =l= sum((t,m)$(TechnologyToStorage(t,s,m,y)), TotalCapacityAnnual(y,t,r) * StorageMaxDuration(r,s) * 0.0036);
+
 
 
 equation SI1_UndiscountedCapitalInvestmentStorage(STORAGE,YEAR_FULL,REGION_FULL);
@@ -757,7 +770,7 @@ $endif
 *
 
 equation CC1_AnnualCurtailmentCosts(YEAR_FULL,FUEL,REGION_FULL);
-CC1_AnnualCurtailmentCosts(y,f,r).. CurtailedEnergyAnnual(y,f,r)*CurtailmentCostFactor =e= AnnualCurtailmentCost(y,f,r);
+CC1_AnnualCurtailmentCosts(y,f,r).. CurtailedEnergyAnnual(y,f,r)*CurtailmentCostFactor(r,f,y) =e= AnnualCurtailmentCost(y,f,r);
 equation CC2_DiscountedAnnualCurtailmentCosts(YEAR_FULL,FUEL,REGION_FULL);
 CC2_DiscountedAnnualCurtailmentCosts(y,f,r).. AnnualCurtailmentCost(y,f,r)/((1+GeneralDiscountRate(r))**(YearVal(y)-smin(yy, YearVal(yy))+0.5)) =e= DiscountedAnnualCurtailmentCost(y,f,r);
 

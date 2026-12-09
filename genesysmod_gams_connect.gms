@@ -439,6 +439,53 @@ $onEmbeddedCode Connect:
         rowDimension: 3
         columnDimension: 0
 
+      # former scenario code, now data. A TotalAnnualMaxProduction of 0 is a limit, so it is kept as EPS.
+      - name: TotalAnnualMaxProduction
+        range: "Par_TotalAnnualMaxProduction!A2"
+        rowDimension: 4
+        columnDimension: 0
+        valueSubstitutions: {0: eps}
+
+      - name: TotalAnnualMinProduction
+        range: "Par_TotalAnnualMinProduction!A2"
+        rowDimension: 4
+        columnDimension: 0
+
+      - name: MaxProductionShareOfDemand
+        range: "Par_MaxProductionShareOfDemand!A2"
+        rowDimension: 4
+        columnDimension: 0
+
+      - name: CurtailmentCostFactor
+        range: "Par_CurtailmentCostFactor!A2"
+        rowDimension: 3
+        columnDimension: 0
+
+      - name: PeakingSlackAdd
+        range: "Par_PeakingMarginAdd!A2"
+        rowDimension: 1
+        columnDimension: 0
+
+      - name: StorageMinDuration
+        range: "Par_StorageMinDuration!A2"
+        rowDimension: 2
+        columnDimension: 0
+
+      - name: StorageMaxDuration
+        range: "Par_StorageMaxDuration!A2"
+        rowDimension: 2
+        columnDimension: 0
+
+      - name: Readin_TradeCapConvergenceYear
+        range: "Par_TradeCapConvergenceYear!A2"
+        rowDimension: 3
+        columnDimension: 0
+
+      - name: CapacityLockExemption
+        range: "Par_CapacityLockExemption!A2"
+        rowDimension: 2
+        columnDimension: 0
+
 - GDXWriter:
     file: %out_file%
     symbols: all
