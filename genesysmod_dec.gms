@@ -204,7 +204,7 @@ parameter RegionalAnnualEmissionLimit(REGION_FULL,EMISSION,YEAR_FULL);
 parameter ModelPeriodExogenousEmission(REGION_FULL,EMISSION);
 parameter ModelPeriodEmissionLimit(EMISSION);
 parameter RegionalModelPeriodEmissionLimit(REGION_FULL,EMISSION);
-parameter CurtailmentCostFactor(REGION_FULL,FUEL,YEAR_FULL) Cost per curtailed unit of energy (0.1 where the data gives none). Unit: MEUR/PJ;
+parameter CurtailmentCostFactor(REGION_FULL,FUEL,YEAR_FULL) "Cost per curtailed unit of energy (0.1 where the data gives none). Unit: MEUR/PJ";
 
 *
 * ######### Trade #############
