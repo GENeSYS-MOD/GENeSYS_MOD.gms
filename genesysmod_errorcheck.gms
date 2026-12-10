@@ -110,6 +110,14 @@ if(sum((tg,rg,y),error_GroupMinAboveMax(tg,rg,y)),
    display error_GroupMinAboveMax;
    abort$(errorcheck_level = 2) "A GroupTotalAnnualMinCapacity exceeds its GroupTotalAnnualMaxCapacity (see error_GroupMinAboveMax), making the model infeasible.";
 );
+parameter error_ProductionMinAboveMax(r_full,t,f,y_full);
+error_ProductionMinAboveMax(r,t,f,y)$(TotalAnnualMaxProduction(r,t,f,y) and TotalAnnualMinProduction(r,t,f,y) > TotalAnnualMaxProduction(r,t,f,y)) = 1;
+parameter error_StorageMinDurationAboveMax(r_full,s);
+error_StorageMinDurationAboveMax(r,s)$(StorageMaxDuration(r,s) and StorageMinDuration(r,s) > StorageMaxDuration(r,s)) = 1;
+if(sum((r,t,f,y),error_ProductionMinAboveMax(r,t,f,y)) + sum((r,s),error_StorageMinDurationAboveMax(r,s)),
+   display error_ProductionMinAboveMax, error_StorageMinDurationAboveMax;
+   abort$(errorcheck_level = 2) "A TotalAnnualMinProduction exceeds its TotalAnnualMaxProduction, or a StorageMinDuration its StorageMaxDuration, making the model infeasible.";
+);
 
 * Check if an annual emission limit lies below the exogenous emission floor
 parameter error_EmissionLimitBelowExogenous(*,e,y_full);

@@ -138,6 +138,8 @@ parameter TechnologyFromStorage(TECHNOLOGY,STORAGE,MODE_OF_OPERATION,YEAR_FULL);
 
 parameter StorageMaxCapacity(REGION_FULL,STORAGE,YEAR_FULL);
 parameter StorageE2PRatio(STORAGE);
+parameter StorageMinDuration(REGION_FULL,STORAGE) Minimum storage duration: the storage capacity holds at least this many hours of the charging capacity. Unit: h;
+parameter StorageMaxDuration(REGION_FULL,STORAGE) Maximum storage duration: the storage capacity holds at most this many hours of the charging capacity. Unit: h;
 
 *
 * ######## Capacity Constraints #############
@@ -149,6 +151,7 @@ parameter GroupTotalAnnualMinCapacity(*,*,YEAR_FULL) Aggregated lower bound on s
 parameter NewCapacityExpansionStop(REGION_FULL,TECHNOLOGY);
 parameter AnnualMinNewCapacity(REGION_FULL,TECHNOLOGY,YEAR_FULL);
 parameter AnnualMaxNewCapacity(REGION_FULL,TECHNOLOGY,YEAR_FULL);
+parameter CapacityLockExemption(REGION_FULL,TECHNOLOGY) 1 exempts the technology in the region from the historic capacity lock (historic_capacity_lock_year);
 
 *
 * ######### SectoralEmissions #############
@@ -170,6 +173,9 @@ parameter TotalTechnologyAnnualActivityUpperLimit(REGION_FULL,TECHNOLOGY,YEAR_FU
 parameter TotalTechnologyAnnualActivityLowerLimit(REGION_FULL,TECHNOLOGY,YEAR_FULL);
 parameter TotalTechnologyModelPeriodActivityUpperLimit(REGION_FULL,TECHNOLOGY);
 parameter TotalTechnologyModelPeriodActivityLowerLimit(REGION_FULL,TECHNOLOGY);
+parameter TotalAnnualMaxProduction(REGION_FULL,TECHNOLOGY,FUEL,YEAR_FULL) Upper limit on the annual production of a fuel by a technology (an explicit 0 must arrive as EPS). Unit: PJ;
+parameter TotalAnnualMinProduction(REGION_FULL,TECHNOLOGY,FUEL,YEAR_FULL) Lower limit on the annual production of a fuel by a technology. Unit: PJ;
+parameter MaxProductionShareOfDemand(REGION_FULL,TECHNOLOGY,FUEL,YEAR_FULL) Upper limit on the annual production of a fuel by a technology as a share of SpecifiedAnnualDemand. Unit: Factor;
 
 *
 * ######## Reserve Margin ############
@@ -198,7 +204,7 @@ parameter RegionalAnnualEmissionLimit(REGION_FULL,EMISSION,YEAR_FULL);
 parameter ModelPeriodExogenousEmission(REGION_FULL,EMISSION);
 parameter ModelPeriodEmissionLimit(EMISSION);
 parameter RegionalModelPeriodEmissionLimit(REGION_FULL,EMISSION);
-parameter CurtailmentCostFactor;
+parameter CurtailmentCostFactor(REGION_FULL,FUEL,YEAR_FULL) "Cost per curtailed unit of energy (0.1 where the data gives none). Unit: MEUR/PJ";
 
 *
 * ######### Trade #############
@@ -215,6 +221,7 @@ parameter TradeLossBetweenRegions(REGION_FULL,FUEL,y_full,RR_FULL);
 parameter CommissionedTradeCapacity(r_full,f,y_full,rr_full);
 parameter TradeCapacity(r_full, f, y_full, rr_full);
 parameter TradeCapacityGrowthCosts(r_full, f, rr_full);
+parameter TradeCapConvergenceYear(r_full, f, rr_full) Year from which the trade capacity r to rr equals rr to r;
 parameter GrowthRateTradeCapacity(r_full, f, y_full, rr_full);
 
 parameter SelfSufficiency(y_full, fuel, r_full);
@@ -373,8 +380,9 @@ scalar MinRunShare /%set_peaking_minrun_share%/;
 scalar RenewableCapacityFactorReduction /%set_peaking_res_cf%/;
 scalar MinThermalShare /%set_peaking_min_thermal%/;
 parameter PeakingSlack(REGION_FULL,YEAR_FULL)  Capacity margin required on top of peak demand. Unit: Factor;
-parameter PeakingSlackAdd(REGION_FULL)  Region-specific addition to PeakingSlack - set by scenario data. Unit: Factor;
 $endif.dec_peaking
+* declared whatever the peaking switch, because the data load reads it
+parameter PeakingSlackAdd(REGION_FULL)  Region-specific addition to PeakingSlack - read from Par_PeakingMarginAdd. Unit: Factor;
 
 Parameter PhaseOut(YEAR_FULL) this is an upper limit for fossil generation based on the previous year - to remove choose large value
 /        2020    3

@@ -31,6 +31,9 @@ $if not set emissionPathway              $setglobal emissionPathway NECPEssentia
 $if not set emissionScenario             $setglobal emissionScenario globalLimit
 * ### optional project-specific scenario overlay, loaded after the region scenario data
 $if not set project_scenario             $setglobal project_scenario none
+* ### historic capacity lock: in this year no new PowerSupply capacity beyond what the data asks for
+* ### (0 = off; the Europe runs use 2025)
+$if not set historic_capacity_lock_year  $setglobal historic_capacity_lock_year 0
 
 * ### settings for time series reduction
 
